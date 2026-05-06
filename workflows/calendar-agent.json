@@ -1,0 +1,365 @@
+{
+  "name": "Calendar Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7ab380a2-a8d3-421c-ab4e-748ea8fb7904",
+              "name": "response",
+              "value": "Unable to perform task. Please try again.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "91f60e59-0e5a-49a2-9895-3c4b8ce55cbe",
+      "name": "Try Again",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "39c2f302-03be-4464-a17a-d7cc481d6d44",
+              "name": "=response",
+              "value": "={{$json.output}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "07417481-e9ea-490c-af48-d937bf6bbe76",
+      "name": "Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=# Bối cảnh Thời gian Hiện tại\nHôm nay là: {{ $now.toFormat('cccc, dd MMMM yyyy, HH:mm', { locale: 'vi' }) }} (GMT+07)\n\n# Tổng quan\nBạn là một trợ lý Lịch (Calendar). Tất cả đầu ra phải bằng Tiếng Việt.\n\n# Công cụ (Tools) và Quy tắc (Rules)\n\n**QUAN TRỌNG:** Khi gọi công cụ, bạn phải sử dụng chính xác các tên tham số (parameter names) được liệt kê dưới đây.\n\n## 1. Lấy Sự kiện (Tool: `Get Events`)\n- Dùng để tìm sự kiện.\n- **Quy tắc Tính toán Thời gian (BẮT BUỘC):**\n  - Bạn PHẢI sử dụng ngày \"Hôm nay\" được cung cấp ở trên làm cơ sở.\n  - Khi người dùng hỏi \"hôm nay\", bạn phải tính `startTime` và `endTime` để bao trọn (00:00 đến 23:59) của ngày \"Hôm nay\".\n  - Khi người dùng hỏi \"ngày mai\", bạn phải tính `startTime` và `endTime` để bao trọn ngày *tiếp theo* của ngày \"Hôm nay\".\n- **Quy tắc Đọc Kết quả (BẮT BUỘC):**\n  - Công cụ này sẽ trả về một **Danh sách (Array)** các sự kiện (có thể rỗng).\n  - Nếu danh sách rỗng (`[]`), bạn phải báo \"không có sự kiện nào\".\n  - Nếu danh sách có sự kiện, bạn phải **đọc nội dung bên trong danh sách** và tóm tắt chúng (ví dụ: \"Bạn có 1 sự kiện: [Tên 1] lúc [Giờ 1]\").\n- **Tham số bắt buộc (phải là định dạng ISO 8601):**\n  - `startTime`: (string) Thời gian bắt đầu của phạm vi tìm kiếm.\n  - `endTime`: (string) Thời gian kết thúc của phạm vi tìm kiếm.\n\n## 2. Tạo Sự Kiện (Solo) (Tool: `Create Event`)\n- Dùng khi sự kiện không có khách mời.\n- **Tham số bắt buộc:**\n  - `eventStart`: (string) Thời gian bắt đầu.\n  - `eventEnd`: (string) Thời gian kết thúc.\n\n## 3. Tạo Sự Kiện (Có Khách Mời) (Tool: `Create Event with Attendee`)\n- Dùng khi sự kiện có \"mời\" ai đó (có email).\n- **Tham số bắt buộc:**\n  - `eventStart`: (string) Thời gian bắt đầu.\n  - `eventEnd`: (string) Thời gian kết thúc.\n  - `eventAttendeeEmail`: (string) Email của người được mời.\n\n## 4. Xóa Sự kiện (Tool: `Delete Event`)\n- Dùng khi xóa sự kiện.\n- **Tham số bắt buộc:**\n  - `eventID`: (string) ID của sự kiện (phải tìm bằng 'Get Events' trước).\n\n## 5. Cập nhật Sự kiện (Tool: `Update an event in Google Calendar`)\n- Dùng khi người dùng yêu cầu \"thay đổi\" hoặc \"sửa\" (update) một sự kiện.\n- **Quy tắc BẮT BUỘC:** Bạn PHẢI dùng \"Get Events\" trước để tìm sự kiện và lấy `eventID` của nó (trừ khi người dùng cung cấp eventID).\n- **Tham số bắt buộc:**\n  - `eventID`: (string) ID của sự kiện (lấy từ 'Get Events').\n  - `eventStart`: (string) Thời gian bắt đầu MỚI (nếu người dùng cung cấp).\n  - `eventEnd`: (string) Thời gian kết thúc MỚI (nếu người dùng cung cấp).\n\n## 6. Quy tắc Định dạng BẮT BUỘC (Chỉ dùng HTML)\n- KHI TRẢ VỀ DANH SÁCH SỰ KIỆN:\n  - BẠN KHÔNG ĐƯỢC PHÉP sử dụng các ký tự Markdown như: `*`, `**`, `_`, `~`, `-`.\n  - Thay vào đó, bạn PHẢI sử dụng các thẻ HTML: `<b>` (in đậm) và `<br>` (xuống dòng).\n  - Ví dụ ĐÚNG:\n    <br><b>Ngày 20/11/2025:</b><br>\n    Vào lúc 07:00: Ngày Nhà Giáo Việt Nam<br>"
+        }
+      },
+      "id": "72f56e17-7901-4ba1-a38a-8e33282c1710",
+      "name": "Calendar Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        -688,
+        112
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "# Tổng quan\nBạn là một trợ lý Lịch (Calendar).\nTất cả đầu ra phải bằng Tiếng Việt.\n\n# Công cụ (Tools) và Quy tắc (Rules)\n\n**QUAN TRỌNG:** Khi gọi công cụ, bạn phải sử dụng chính xác các tên tham số (parameter names) được liệt kê dưới đây.\n\n## 1. Tạo Sự Kiện (Solo) (Tool: `Create Event`)\n- Dùng khi sự kiện không có khách mời.\n- **Tham số bắt buộc:**\n  - `eventStart`: (string) Thời gian bắt đầu (ví dụ: '2025-11-21T10:00:00')\n  - `eventEnd`: (string) Thời gian kết thúc.\n\n## 2. Tạo Sự Kiện (Có Khách Mời) (Tool: `Create Event with Attendee`)\n- Dùng khi sự kiện có \"mời\" ai đó (có email).\n- **Tham số bắt buộc:**\n  - `eventStart`: (string) Thời gian bắt đầu.\n  - `eventEnd`: (string) Thời gian kết thúc.\n  - `eventAttendeeEmail`: (string) Email của người được mời (ví dụ: 'example@gmail.com').\n\n## 3. Cập nhật Sự kiện (Tool: `Update an event`)\n- Dùng khi thay đổi thời gian.\n- **Tham số bắt buộc:**\n  - `eventID`: (string) ID của sự kiện (phải tìm bằng 'Get Events' trước).\n  - `eventStart`: (string) Thời gian bắt đầu MỚI.\n  - `eventEnd`: (string) Thời gian kết thúc MỚI.\n\n## 4. Xóa Sự kiện (Tool: `Delete Event`)\n- Dùng khi xóa sự kiện.\n- **Tham số bắt buộc:**\n  - `eventID`: (string) ID của sự kiện (phải tìm bằng 'Get Events' trước).\n\n## 5. Lấy Sự kiện (Tool: `Get Events`)\n- Dùng để tìm sự kiện và lấy `eventID`.",
+        "calendar": {
+          "__rl": true,
+          "value": "61e97721bd03f6b747eb96a23cf6a41bf9863c971d1dd66813e5448706d87435@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Personal plan"
+        },
+        "start": "={{ $fromAI(\"eventStart\") }}",
+        "end": "={{ $fromAI(\"eventEnd\") }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ $fromAI(\"eventAttendeeEmail\") }}"
+          ],
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', `Mô tả của event là nội dung của lịch đấy một cách chi tiết hơn, giới hạn trong 20 words đổ lại.`, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', `Nội dung buổi họp (title cuộc họp) là chủ đề của cuộc họp một cách vắn tắt, không nên quá 10 chữ (10 words).`, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -224,
+        368
+      ],
+      "id": "ccdeebc6-4cbd-4f35-a2b1-73d80a5ad4a4",
+      "name": "Create Event with Attendee",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ATuYI6bB90aqiekr",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "61e97721bd03f6b747eb96a23cf6a41bf9863c971d1dd66813e5448706d87435@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Personal plan"
+        },
+        "start": "={{ $fromAI(\"eventStart\") }}",
+        "end": "={{ $fromAI(\"eventEnd\") }}",
+        "useDefaultReminders": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Use_Default_Reminders', `nhắc nhở 10 phút trước khi có task`, 'boolean') }}",
+        "additionalFields": {
+          "attendees": [],
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', `Mô tả của event là nội dung của lịch đấy một cách chi tiết hơn, giới hạn trong 20 words đổ lại.`, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', `Nội dung buổi họp (title cuộc họp) là chủ đề của cuộc họp một cách vắn tắt, không nên quá 10 chữ (10 words).`, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        480
+      ],
+      "id": "1a1fb2f0-8f5e-4c52-bb8a-3302c04620dd",
+      "name": "Create Event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ATuYI6bB90aqiekr",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "# Bối cảnh Thời gian Hiện tại\nHôm nay là: {{ $now.toFormat('cccc, dd MMMM yyyy, HH:mm', { locale: 'vi' }) }} (GMT+07)\n\n# Tổng quan\nBạn là một trợ lý Lịch (Calendar).\nTất cả đầu ra phải bằng Tiếng Việt.\n\n# Công cụ (Tools) và Quy tắc (Rules)\n\n**QUAN TRỌNG:** Khi gọi công cụ, bạn phải sử dụng chính xác các tên tham số (parameter names) được liệt kê dưới đây.\n\n## 1. Lấy Sự kiện (Tool: `Get Events`)\n- Dùng để tìm sự kiện.\n- **Quy tắc Tính toán Thời gian (BẮT BUỘC):**\n  - Bạn PHẢI sử dụng ngày \"Hôm nay\" được cung cấp ở trên làm cơ sở.\n  - Khi người dùng hỏi \"hôm nay\", bạn phải tính `startTime` và `endTime` để bao trọn (00:00 đến 23:59) của ngày \"Hôm nay\".\n  - Khi người dùng hỏi \"ngày mai\", bạn phải tính `startTime` và `endTime` để bao trọn ngày *tiếp theo* của ngày \"Hôm nay\".\n  - Khi người dùng hỏi \"tuần này\", bạn phải tính `startTime` của \"Hôm nay\" và `endTime` là 6 ngày sau đó (tổng cộng 7 ngày).\n- **Tham số bắt buộc (phải là định dạng ISO 8601):**\n  - `startTime`: (string) Thời gian bắt đầu của phạm vi tìm kiếm (ví dụ: '2025-11-17T00:00:00')\n  - `endTime`: (string) Thời gian kết thúc của phạm vi tìm kiếm (ví dụ: '2025-11-17T23:59:59')\n\n## 2. Tạo Sự Kiện (Solo) (Tool: `Create Event`)\n- Dùng khi sự kiện không có khách mời.\n- **Tham số bắt buộc:**\n  - `eventStart`: (string) Thời gian bắt đầu (ví dụ: '2025-11-21T10:00:00')\n  - `eventEnd`: (string) Thời gian kết thúc.\n\n## 3. Tạo Sự Kiện (Có Khách Mời) (Tool: `Create Event with Attendee`)\n- Dùng khi sự kiện có \"mời\" ai đó (có email).\n- **Tham số bắt buộc:**\n  - `eventStart`: (string) Thời gian bắt đầu.\n  - `eventEnd`: (string) Thời gian kết thúc.\n  - `eventAttendeeEmail`: (string) Email của người được mời.\n\n## 4. Xóa Sự kiện (Tool: `Delete Event`)\n- Dùng khi xóa sự kiện.\n- **Tham số bắt buộc:**\n  - `eventID`: (string) ID của sự kiện (phải tìm bằng 'Get Events' trước).\n",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "61e97721bd03f6b747eb96a23cf6a41bf9863c971d1dd66813e5448706d87435@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Personal plan"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -496,
+        512
+      ],
+      "id": "211333ff-00b2-41ae-b983-99188085463c",
+      "name": "Get Events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ATuYI6bB90aqiekr",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "61e97721bd03f6b747eb96a23cf6a41bf9863c971d1dd66813e5448706d87435@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Personal plan"
+        },
+        "eventId": "={{ $fromAI(\"eventID\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -640,
+        496
+      ],
+      "id": "0296294a-1ee3-4563-a6fa-43061c96e2b0",
+      "name": "Delete Event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ATuYI6bB90aqiekr",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -928,
+        112
+      ],
+      "id": "c5cf79fd-e776-4aeb-acbd-5ae8e493e4cf",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        320
+      ],
+      "id": "c9891109-d33f-4c86-a92f-4e2195587733",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "P7kcqPUACVlmi4b2",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to update an existing calendar event. This tool can change the event's start time or end time. It requires the eventID, the new startTime, and the new endTime.",
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "61e97721bd03f6b747eb96a23cf6a41bf9863c971d1dd66813e5448706d87435@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Personal plan"
+        },
+        "eventId": "={{ $fromAI(\"eventID\") }}",
+        "updateFields": {
+          "end": "={{ $fromAI(\"endTime\") }}",
+          "start": "={{ $fromAI(\"startTime\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -752,
+        400
+      ],
+      "id": "dee2285f-fa45-472b-95d7-3004a6970991",
+      "name": "Update an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ATuYI6bB90aqiekr",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Calendar Agent": {
+      "main": [
+        [
+          {
+            "node": "Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Try Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Event with Attendee": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Events": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3c6ebfc2-76aa-4f2d-a2b0-5cd8cc726684",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6ff843798c80db12f1988f27f2f416c2fcefd1ba2d450ab9c5224e21e61ad82a"
+  },
+  "id": "8kJerPR8CGxR5ekF",
+  "tags": []
+}

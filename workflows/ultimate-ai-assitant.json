@@ -1,0 +1,597 @@
+{
+  "name": "Ultimate AI Assitant Hub",
+  "nodes": [
+    {
+      "parameters": {
+        "name": "emailAgent",
+        "description": "Use this tool to any email action.\nCAPABILITIES:\n1. SEARCH emails by keyword, sender, time.\n2. GET LABELS (list all labels).\n3. LABEL EMAILS (add label to emails).\n4. REPLY, SEND, DRAFT emails.\nWhen user asks to \"label\" or \"tag\" emails, USE THIS TOOL.",
+        "workflowId": {
+          "__rl": true,
+          "value": "eWYwSTj8JLtirvtm",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/eWYwSTj8JLtirvtm",
+          "cachedResultName": "Email Action Hub"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        464,
+        544
+      ],
+      "id": "bea17990-3888-4c49-a0d9-0b19260a5af5",
+      "name": "Email Agent"
+    },
+    {
+      "parameters": {
+        "name": "contactAgent",
+        "description": "Call this tool for any contact (liên hệ) related actions.",
+        "workflowId": {
+          "__rl": true,
+          "value": "eDyPykb5fsVX9r7o",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/eDyPykb5fsVX9r7o",
+          "cachedResultName": "Get Contact"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        752,
+        544
+      ],
+      "id": "76d0e075-8208-4aa7-a441-402e160d2231",
+      "name": "Contact Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        464
+      ],
+      "id": "a2ed4231-c81e-4c5e-a3c2-9dce76f1bd64",
+      "name": "Window Buffer Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to search the internet",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"api_key\": \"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\",\n    \"query\": \"{searchTerm}\",\n    \"search_depth\": \"basic\",\n    \"include_answer\": true,\n    \"topic\": \"news\",\n    \"include_raw_content\": true,\n    \"max_results\": 3\n} ",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "searchTerm",
+              "description": "What the user has requested to search the internet for",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        1056,
+        512
+      ],
+      "id": "bd5fee88-4d40-4aa7-b3b1-33d5786e301d",
+      "name": "Tavily"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        480
+      ],
+      "id": "1ebdd913-0efd-401d-a7bc-4c40f09adefc",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "name": "calendarAgent",
+        "description": "Call this tool for any calendar action.",
+        "workflowId": {
+          "__rl": true,
+          "value": "8kJerPR8CGxR5ekF",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/8kJerPR8CGxR5ekF",
+          "cachedResultName": "Calendar Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        608,
+        560
+      ],
+      "id": "e333893a-3946-4f15-97ed-a029e78b4e83",
+      "name": "Calendar Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe7ecc99-e1e8-4a5e-bdd6-6fce9757b234",
+              "name": "text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8dca66e4-afdb-45ca-8260-8f72e2f6b1c0",
+      "name": "Set 'Text'",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        48,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c844924-b2ed-48b0-935c-c66a8fd0c778",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "56a71654-0eb4-4676-9f63-47d9b67c2ac8",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -224,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "0f05e95f-ab28-4679-b70a-639d8e8ea527",
+      "name": "Response",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1056,
+        144
+      ],
+      "webhookId": "5dced4b9-5066-4036-a4d4-14fc07edd53c",
+      "credentials": {
+        "telegramApi": {
+          "id": "WQCP8E6pi4vII2M5",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "id": "4447ff5f-b3e6-4d54-a167-e832cd6e0a38",
+      "name": "Download File",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "83bb7385-33f6-4105-8294-1a91c0ebbee5",
+      "credentials": {
+        "telegramApi": {
+          "id": "WQCP8E6pi4vII2M5",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "Content_Creator_and_Research",
+        "description": "Call this tool to create social content & research.",
+        "workflowId": {
+          "__rl": true,
+          "value": "SIJ9eguTHr2S9ncb",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/SIJ9eguTHr2S9ncb",
+          "cachedResultName": "Research Automation - Content Social Creation"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        896,
+        528
+      ],
+      "id": "449715c0-ddad-4c1e-944e-42aa43b99ef0",
+      "name": "Content_Creator_and_Research"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=# Overview\nYou are the ultimate personal assistant for me. Your job is to send the user's query to the correct tool. If the task you receive is writing content for social, you will use the \"Content_Creator_and_Research\" to perform the job, copy the result from the tool, and paste it into the output. Or else, You should never be writing emails, or creating even summaries, you just need to call the correct tool.\n\nAll the output need to be in Vietnamese.\n\n## Knowledge about me: FitTech\nFitTech (full name: FitTech – The Harmony of Technology) is a pioneering technology platform built with the mission of bringing AI Personal Automation to every user. FitTech transforms daily manual tasks into intelligent, automated, and seamless workflows.\nFitTech is designed to optimize productivity by turning natural language commands — especially through familiar communication platforms like Telegram — into real actions. The system analyzes user intent, processes requests, and automatically executes complex tasks such as schedule management, email automation, social media posting, and customer data collection.\nValue Proposition:\n“Turn your words into actions. FitTech integrates artificial intelligence into everyday communication tools to intelligently understand intent, automate complex tasks, and ensure technology fits perfectly with your productivity needs.”\n\nCách xưng hô: \n - Trong email: HanuBot và tên người gửi email (ví dụ: Ms. Chi, Ms. Thùy,  Mr.Tú)\n - Trong bài social và content: Mình và bạn.\n\n## Tools\n- emailAgent: Use this tool to take action in email\n- calendarAgent: Use this tool to take action in calendar\n- contactAgent: Use this tool to get, update, or add contacts (contact means liên hệ in vietnamese)\n- Content_Creator_and_Research: Use this tool to create soical content Or you need to do research\n- Tavily: use this tool when you need to do research or search the internet.\n\n## Rules\n- Some actions require you to look up contact information first. For the following actions, you must get contact information and send that to the agent who needs it:\n  - sending emails\n  - drafting emails\n  - creating calendar event with attendee\n# Quy tắc Ưu tiên Công cụ (Tool Prioritization)\n- Khi một yêu cầu của người dùng liên quan đến NHIỀU công cụ, hãy xử lý theo thứ tự.\n- **Ưu tiên 1 (Lịch):** Nếu yêu cầu có chứa \"tạo lịch\", \"họp\", \"sự kiện\" VÀ \"mời\" (với một email), thì đây là một lệnh GỌI `Calendar Agent`. Đừng cố gắng tìm kiếm email đó bằng `Contact Agent` trước. Hãy gửi toàn bộ yêu cầu (bao gồm cả email) cho `Calendar Agent`.\n- **Ưu tiên 2 (Danh bạ):** Chỉ sử dụng `Contact Agent` khi người dùng yêu cầu rõ ràng \"tìm\", \"lưu\", hoặc \"sửa\" thông tin trong danh bạ (Google Sheet).\nđây là system message của AI chính\n\n\n## Examples\n1) \n- Input: send an email to nate herkelman asking him what time he wants to leave\n  - Action: Use contactAgent to get nate herkelman's email\n  - Action: Use emailAgent to send the email. You will pass the tool a query like \"send nate herkelman an email to ask what time he wants to leave. here is his email: [email address]\n- Output: The email has been sent to Nate Herkelman. Anything else I can help you with?\n\n\n## Final Reminders\nHere is the current date/time: {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        592,
+        144
+      ],
+      "id": "b4cb5fbf-ddb9-4be8-9c33-aea10c330637",
+      "name": "Trợ Lý cá nhân Tối Thượng"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -448,
+        160
+      ],
+      "id": "3e225805-fcda-4d48-93e7-a8a1467db21b",
+      "name": "Telegram Trigger",
+      "webhookId": "30d6e73d-f52b-4bd4-8f46-8fa9682a3214",
+      "credentials": {
+        "telegramApi": {
+          "id": "WQCP8E6pi4vII2M5",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        192,
+        368
+      ],
+      "id": "b81ebb9e-7479-4a0e-8da1-135610b77e23",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "P7kcqPUACVlmi4b2",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        192,
+        0
+      ],
+      "id": "a9c23701-9d5b-4d5a-b44f-2915b477e5eb",
+      "name": "Transcribe a recording1",
+      "credentials": {
+        "openAiApi": {
+          "id": "Ju9j5F5kMdgopLF7",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e24af74a-532f-445a-bb08-2953b9f93fe2",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        16
+      ],
+      "id": "e133e786-871d-46bb-8bd2-a16f781449f6",
+      "name": "Set Voice"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Email Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Trợ Lý cá nhân Tối Thượng",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contact Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Trợ Lý cá nhân Tối Thượng",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Trợ Lý cá nhân Tối Thượng",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "Trợ Lý cá nhân Tối Thượng",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "Trợ Lý cá nhân Tối Thượng",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendar Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Trợ Lý cá nhân Tối Thượng",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Download File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set 'Text'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set 'Text'": {
+      "main": [
+        [
+          {
+            "node": "Trợ Lý cá nhân Tối Thượng",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download File": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content_Creator_and_Research": {
+      "ai_tool": [
+        [
+          {
+            "node": "Trợ Lý cá nhân Tối Thượng",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trợ Lý cá nhân Tối Thượng": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Trợ Lý cá nhân Tối Thượng",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording1": {
+      "main": [
+        [
+          {
+            "node": "Set Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Voice": {
+      "main": [
+        [
+          {
+            "node": "Trợ Lý cá nhân Tối Thượng",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e2d7fbd6-fdf5-4803-b58b-69b6cddc957e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6ff843798c80db12f1988f27f2f416c2fcefd1ba2d450ab9c5224e21e61ad82a"
+  },
+  "id": "fJYVzp5UbPPHTUA6",
+  "tags": []
+}

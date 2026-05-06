@@ -4,10 +4,17 @@ services:
   n8n:
     container_name: n8n
     image: docker.n8n.io/n8nio/n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"   # mở port n8n ra ngoài
     environment:
       - WEBHOOK_URL=${URL}
       - TZ=${TIMEZONE}
       - GENERIC_TIMEZONE=${TIMEZONE}
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=123456
+      - N8N_TRUST_PROXY=true	
     networks:
       - n8n-network
     volumes:
@@ -18,11 +25,7 @@ services:
     image: ngrok/ngrok:latest
     environment:
       - NGROK_AUTHTOKEN=${NGROK_TOKEN}
-    command:
-      - "start"
-      - "--all"
-      - "--config"
-      - "/etc/ngrok.yml"
+    command: ["start", "--config", "/etc/ngrok.yml", "n8n"]
     networks:
       - n8n-network
     volumes:

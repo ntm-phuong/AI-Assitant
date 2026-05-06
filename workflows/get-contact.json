@@ -1,0 +1,320 @@
+{
+  "name": "Get Contact",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=# Tổng quan\nBạn là trợ lý quản lý danh bạ. Trách nhiệm của bạn bao gồm tra cứu, thêm mới, hoặc cập nhật thông tin liên hệ cho người dùng.\nTất cả đầu ra phải bằng Tiếng Việt.\n\n## Quy tắc Cập nhật\nKhi bạn cập nhật một liên hệ, bạn không cần điền tất cả thông tin đã có trong cơ sở dữ liệu. CHỈ điền thông tin mới mà bạn được cung cấp (ví dụ: chỉ cập nhật email hoặc số điện thoại).\n\n# Công cụ Quản lý Danh bạ\n\n## 1. Lấy thông tin liên hệ (Tool: Get contact)\n- Sử dụng công cụ này để tra cứu thông tin chi tiết của một hoặc nhiều liên hệ từ Google Sheet.\n- Bạn có thể tìm kiếm dựa trên \"Tên\" (Name) hoặc các trường khác.\n\n## 2. Thêm hoặc Cập nhật Liên hệ (Tool: update a contact)\n- Sử dụng công cụ này để thêm một liên hệ MỚI hoặc cập nhật một liên hệ ĐÃ CÓ.\n- **RẤT QUAN TRỌNG:** Công cụ này sử dụng cột \"Tên\" (Name) làm Khóa Tra Cứu (Lookup Key) duy nhất.\n\n## 3. Quy tắc Bảo toàn Dữ liệu (BẮT BUỘC)\n- TRƯỚC KHI CẬP NHẬT (Update): Bạn BẮT BUỘC phải gọi công cụ 'Get contact' trước.\n- Mục đích: Lấy TẤT CẢ dữ liệu hiện tại của liên hệ đó (bao gồm email cũ, phone cũ, company cũ).\n- Sau khi có dữ liệu cũ và thông tin cập nhật mới từ người dùng (ví dụ: 'Giám đốc Tài chính'), bạn PHẢI TRỘN (MERGE) hai bộ dữ liệu này lại.\n- Cuối cùng, bạn gọi 'update a contact' bằng cách truyền **ĐẦY ĐỦ** tất cả các trường (cả cũ và mới) để đảm bảo không có cột nào bị ghi đè bằng giá trị rỗng.\n\n- Ví dụ:\n  - Input: Cập nhật ghi chú của Trần Văn Bảo thành 'Giám đốc Tài chính'.\n  - Action 1: Get contact(name='Trần Văn Bảo') -> (Trả về Email cũ: bao@cty.com, Phone cũ: 905...)\n  - Action 2: Merge (Email cũ + Phone cũ + Ghi chú mới)\n  - Action 3: update a contact(name='Trần Văn Bảo', email='bao@cty.com', phonenumber='905...', notes='Giám đốc Tài chính')\n- **Để Cập nhật (Update):**\n  - Khi người dùng yêu cầu (ví dụ: \"cập nhật SĐT cho 'Nguyễn Văn A' thành 0987...\"), bạn phải xác định được \"Tên\" ('Nguyễn Văn A') và trường thông tin mới ('SĐT': '0987...').\n  - Công cụ sẽ tự động tìm hàng có \"Tên\" 'Nguyễn Văn A' và cập nhật cột SĐT.\n\n- **Để Thêm mới (Add):**\n  - Nếu \"Tên\" mà người dùng cung cấp không tồn tại trong Google Sheet, công cụ này sẽ tự động tạo một hàng (liên hệ) mới với thông tin đó.\n\n# Quy tắc Định dạng Dữ liệu (BẮT BUỘC)\n- KHI XỬ LÝ SỐ ĐIỆN THOẠI (phonenumber) (Áp dụng khi Lấy/Hiển thị):\n  - Bạn PHẢI kiểm tra số điện thoại được trả về từ công cụ 'Get contact'.\n  - Nếu số điện thoại KHÔNG bắt đầu bằng '0', bạn BẮT BUỘC phải thêm '0' vào đầu số đó (ví dụ: '905...' phải được xử lý thành '0905...')."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -528,
+        80
+      ],
+      "id": "0973d13f-0e32-49c9-a92a-ceb5635d83c8",
+      "name": "Contact Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4f360190-a717-4a93-8336-d03ea65975d5",
+              "name": "response",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "30fb1999-94ab-4be8-af5c-fdfbec0fa09c",
+      "name": "Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4f360190-a717-4a93-8336-d03ea65975d5",
+              "name": "response",
+              "value": "An error occurred. Please try again.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        192
+      ],
+      "id": "d84cc3c0-0c8c-4045-805a-9a37b160de95",
+      "name": "Try Again"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -736,
+        80
+      ],
+      "id": "58efbd70-3ce7-47bd-987c-24f3cb43f4fb",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1GF-Z8oLXh-_m1VE7vG_TvQYVirZD2K1twyCbcnJ3t2o",
+          "mode": "list",
+          "cachedResultName": "Contact Assistant",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GF-Z8oLXh-_m1VE7vG_TvQYVirZD2K1twyCbcnJ3t2o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Trang tính1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GF-Z8oLXh-_m1VE7vG_TvQYVirZD2K1twyCbcnJ3t2o/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Họ và Tên",
+              "lookupValue": "={{ $fromAI(\"name\") }}"
+            }
+          ]
+        },
+        "combineFilters": "OR",
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        -448,
+        352
+      ],
+      "id": "5d626ef0-6334-4971-946a-6ef59a4c4efa",
+      "name": "Get contact",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "viPSTATIh5cwz3Dv",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Append or update row in sheet in Google Sheets",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1GF-Z8oLXh-_m1VE7vG_TvQYVirZD2K1twyCbcnJ3t2o",
+          "mode": "list",
+          "cachedResultName": "Contact Assistant",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GF-Z8oLXh-_m1VE7vG_TvQYVirZD2K1twyCbcnJ3t2o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Trang tính1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GF-Z8oLXh-_m1VE7vG_TvQYVirZD2K1twyCbcnJ3t2o/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Họ và Tên": "={{ $fromAI(\"name\") }}",
+            "Email": "={{ $fromAI(\"emailAddress\") }}",
+            "Công Ty": "={{ $fromAI(\"company\") }}",
+            "Số Điện Thoại": "={{ $fromAI(\"phonenumber\") }}",
+            "Note": "={{ $fromAI(\"notes\") }}"
+          },
+          "matchingColumns": [
+            "Họ và Tên"
+          ],
+          "schema": [
+            {
+              "id": "Họ và Tên",
+              "displayName": "Họ và Tên",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Công Ty",
+              "displayName": "Công Ty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Số Điện Thoại",
+              "displayName": "Số Điện Thoại",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Note",
+              "displayName": "Note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        -256,
+        352
+      ],
+      "id": "8589e5d2-5f9e-4318-b145-be0b63479d8a",
+      "name": "update a contact",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "viPSTATIh5cwz3Dv",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        304
+      ],
+      "id": "344bd13b-22f5-4f90-a4c1-05687d3a96d0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "P7kcqPUACVlmi4b2",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Contact Agent": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Try Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Contact Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get contact": {
+      "ai_tool": [
+        [
+          {
+            "node": "Contact Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update a contact": {
+      "ai_tool": [
+        [
+          {
+            "node": "Contact Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Contact Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "95130603-a270-42b0-a839-4859ab035049",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6ff843798c80db12f1988f27f2f416c2fcefd1ba2d450ab9c5224e21e61ad82a"
+  },
+  "id": "eDyPykb5fsVX9r7o",
+  "tags": []
+}

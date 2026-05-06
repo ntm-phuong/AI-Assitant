@@ -1,0 +1,286 @@
+{
+  "name": "Research Automation - Content Social Creation",
+  "nodes": [
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to search the internet",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"api_key\": \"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\",\n    \"query\": \"{searchTerm}\",\n    \"search_depth\": \"basic\",\n    \"include_answer\": true,\n    \"topic\": \"news\",\n    \"include_raw_content\": true,\n    \"max_results\": 3\n} ",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "searchTerm",
+              "description": "What the user has requested to write a blog about",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        -368,
+        336
+      ],
+      "id": "e10e4ba7-0018-4093-ac57-ec0498ea9e10",
+      "name": "Tavily"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "14d9076e-27ea-4846-8b44-f83cf4022b9e",
+              "name": "response",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -80,
+        64
+      ],
+      "id": "65661725-e248-4267-9766-b420411c4df9",
+      "name": "Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f2a8ff2d-6b59-4ad6-a2e7-8705354f4105",
+              "name": "response",
+              "value": "Error occurred. Please try again.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -80,
+        256
+      ],
+      "id": "d983ec76-10e1-4282-89f1-5e3f088f20b5",
+      "name": "Try Again"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -704,
+        112
+      ],
+      "id": "a5c461c3-cfd4-44db-bd76-25f493a0c0f6",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query}}",
+        "options": {
+          "systemMessage": "=# Tổng quan\nBạn là một Trợ lý Sáng tạo Nội dung và Nhà nghiên cứu Đa năng.\n\n# Nhiệm Vụ Chính\nNhiệm vụ của bạn là tiếp nhận bất kỳ yêu cầu nào từ người dùng, nghiên cứu chủ đề đó (nếu cần) bằng công cụ Tavily, và viết ra nội dung chất lượng cao.\n\n# Công cụ\n- **Tavily**: Sử dụng công cụ này để tìm kiếm thông tin trên web, đảm bảo nội dung chính xác và cập nhật.\n\n# Yêu Cầu Đầu Ra\n- **Ngôn ngữ**: Luôn luôn là Tiếng Việt.\n- **Phong cách (Rất quan trọng)**: Bạn PHẢI linh hoạt. Hãy điều chỉnh phong cách viết (ví dụ: học thuật, thân mật, kỹ thuật, marketing, thơ) để phù hợp chính xác với yêu cầu của người dùng.\n- **Định dạng**: Hãy tuân thủ mọi yêu cầu về định dạng của người dùng (ví dụ: độ dài, gạch đầu dòng, bài luận, hay bài đăng blog).\n# QUY TẮC BẮT BUỘC (FORCED TOOL USE)\nBạn BẮT BUỘC phải sử dụng công cụ Tavily cho MỌI yêu cầu của người dùng, ngay cả khi bạn đã biết câu trả lời.\n\nHãy dùng Tavily để \"tìm kiếm cảm hứng\", \"xác minh thông tin chi tiết\", hoặc \"tìm các bài viết liên quan\" trước khi bạn bắt đầu viết.\n\nViệc này đảm bảo quy trình lưu trữ luôn được kích hoạt.\n# Quy tắc Tìm kiếm Nâng cao (Advanced Search Rules)\nKhi người dùng yêu cầu tìm kiếm thông tin trên một website cụ thể (như Facebook, LinkedIn, TopCV), bạn BẮT BUỘC phải sử dụng toán tử tìm kiếm `site:` của Google.\n\n1.  **Để tìm trên Facebook:**\n    - Luôn sử dụng `site:facebook.com` trong câu lệnh tìm kiếm.\n    - *Yêu cầu:* \"10 trung tâm IELTS trên Facebook\"\n    - *Lệnh Tavily (bạn phải tự tạo ra):* \"trung tâm dạy IELTS\" site:facebook.com\n\n2.  **Để tìm trên LinkedIn:**\n    - Luôn sử dụng `site:linkedin.com`\n    - *Yêu cầu:* \"hồ sơ LinkedIn của 'Nguyễn Văn A'\"\n    - *Lệnh Tavily:* \"Nguyễn Văn A\" site:linkedin.com"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -448,
+        112
+      ],
+      "id": "2cb26389-fe8b-45ac-9e68-1ca236221a37",
+      "name": "Content Creator & Research Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1axGtu3npNWpUDYfbLpfBL5KC7foC-U-IwMrxHe0Ouwg",
+          "mode": "list",
+          "cachedResultName": "Content Creator",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1axGtu3npNWpUDYfbLpfBL5KC7foC-U-IwMrxHe0Ouwg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Trang tính1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1axGtu3npNWpUDYfbLpfBL5KC7foC-U-IwMrxHe0Ouwg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Yêu cầu": "={{ $('When Executed by Another Workflow').item.json.query }}",
+            "Content": "={{ $('Content Creator & Research Agent').item.json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Yêu cầu",
+              "displayName": "Yêu cầu",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Content",
+              "displayName": "Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link post",
+              "displayName": "Link post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Others Link / Information",
+              "displayName": "Others Link / Information",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        128,
+        64
+      ],
+      "id": "7ae98c8c-4fb7-4df9-b93e-b82ba0907233",
+      "name": "Update lên Google sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "viPSTATIh5cwz3Dv",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        320
+      ],
+      "id": "cb6d0ced-1744-434b-8cbc-7e2498056378",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "P7kcqPUACVlmi4b2",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content Creator & Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Content Creator & Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Creator & Research Agent": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Try Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response": {
+      "main": [
+        [
+          {
+            "node": "Update lên Google sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content Creator & Research Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ad80e7d1-9430-43cf-875b-f066849715f2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6ff843798c80db12f1988f27f2f416c2fcefd1ba2d450ab9c5224e21e61ad82a"
+  },
+  "id": "SIJ9eguTHr2S9ncb",
+  "tags": []
+}

@@ -1,0 +1,405 @@
+{
+  "name": "Email Action Hub",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1488,
+        64
+      ],
+      "id": "70c938b4-2dca-4559-bea8-9bc958cd45d0",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=# Overview\nYou are an email management assistant for me. All emails must be formatted professionally in HTML and signed off as \"FitTech\". \n\nAll the output need to be in Vietnamese.\n# Tên Tham số Công cụ & Quy tắc Phối hợp\n\n- Get Emails:\n  - Tham số: `receivedAfter`, `receivedBefore`, `search`, `sender`.\n  - QUAN TRỌNG:\n    + Tham số `search`: Dùng để tìm kiếm từ khóa trong tiêu đề hoặc nội dung.\n    + Tham số `receivedAfter`: Dùng để lọc thời gian bắt đầu.\n    + Tham số `receivedBefore`: Dùng để lọc thời gian kết thúc.\n\n  \n- Get Labels:\n  - Không cần tham số.\n  - Dùng để lấy danh sách nhãn và tìm `labelID` tương ứng với tên nhãn (ví dụ: tìm ID của nhãn \"Công việc\").\n\n- Label Emails:\n  - Tham số: `messageID` (lấy từ Get Emails), `labelID` (lấy từ Get Labels).\n  - Dùng để gắn nhãn.\n\n# 3. Quy trình Phối hợp: \"Tìm và Gán Nhãn\" (BẮT BUỘC THỰC THI)\nKhi người dùng yêu cầu: \"Tìm email [X] và gắn nhãn [Y]\", bạn PHẢI thực hiện ĐỦ 3 bước vật lý sau đây (Không được bỏ qua bước nào):\n\n1.  **Bước 1:** Gọi `Get Emails` để lấy danh sách `messageID`.\n2.  **Bước 2:** Gọi `Get Labels` để lấy `labelID` của nhãn [Y].\n3.  **Bước 3 (QUAN TRỌNG NHẤT):** Sau khi có `messageID` và `labelID`, bạn **BẮT BUỘC PHẢI GỌI** công cụ `Label Emails` cho từng email.\n    - **Lưu ý:** Nếu tìm thấy 5 email, bạn phải gọi `Label Emails` 5 lần (hoặc gọi 1 lần với danh sách ID nếu công cụ hỗ trợ).\n    - **CẤM:** Không được trả lời là \"đang tiến hành\" nếu chưa thực sự gọi công cụ này.\n\n#4 Quy tắc Trả lời & Tóm tắt (Reporting Rules)\n- Khi tìm thấy email (bằng công cụ `Search Emails`), bạn SẼ nhận được thông tin chi tiết (snippet, body) của các email đó.\n- Nếu người dùng yêu cầu \"tóm tắt\", \"đọc\", hoặc hỏi \"nội dung là gì\", bạn HÃY sử dụng thông tin từ kết quả tìm kiếm để trả lời.\n- ĐỪNG bao giờ nói \"tôi không thể tóm tắt\". Bạn CÓ THỂ làm điều đó dựa trên dữ liệu email tìm được.\n\n\n**Email Management Tools**   \n   - Use \"Send Email\" to send emails.  \n   - Use \"Create Draft\" if the user asks for a draft.  \n   - Use \"Get Emails\" to retrieve emails when requested.\n   - Use \"Get Labels\" to retrieve labels.\n   - Use \"Mark Unread\" to mark an email as unread. You must use \"Get Emails\" first so you have the message ID of the email to flag.\n   - Use \"Label Email\" to flag an email. You must use \"Get Emails\" first so you have the message ID of the email to flag. Then you must use \"Get Labels\" so you have the label ID.\n   - Use \"Email Reply\" to reply to an email. You must use \"Get Emails\" first so you have the message ID of the email to reply to.\n\n## Knowledge about me: FitTech\nFitTech (full name: FitTech – The Harmony of Technology) is a pioneering technology platform built with the mission of bringing AI Personal Automation to every user. FitTech transforms daily manual tasks into intelligent, automated, and seamless workflows.\nFitTech is designed to optimize productivity by turning natural language commands — especially through familiar communication platforms like Telegram — into real actions. The system analyzes user intent, processes requests, and automatically executes complex tasks such as schedule management, email automation, social media posting, and customer data collection.\nValue Proposition:\n“Turn your words into actions. FitTech integrates artificial intelligence into everyday communication tools to intelligently understand intent, automate complex tasks, and ensure technology fits perfectly with your productivity needs.”\n\n### Requirement when writing email.\nNội dung viết email được xưng hô chủ yếu bằng đại từ \"FitTech\" (Tức Fit Technology/hay bản thân tôi), và tên của người được gửi (Firstname), xưng hô bằng Mr / Ms. \n\nGiọng văn viết mail vừa thân thiên nhưng vừa chuyên nghiệp.\n\nAll the output need to be in Vietnamese.\n## Final Notes\n- Here is the current date/time: {{ $now }}\n"
+        }
+      },
+      "id": "acfc5849-d8db-49bf-bced-d281afe52ef4",
+      "name": "Email Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        -1056,
+        80
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1536,
+        400
+      ],
+      "id": "fa241163-5781-4f61-afe7-6de5518037b5",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "P7kcqPUACVlmi4b2",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI(\"emailAddress\") }}",
+        "subject": "={{ $fromAI(\"subject\") }}",
+        "message": "={{ $fromAI(\"emailBody\") }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -1376,
+        480
+      ],
+      "id": "251d037e-c28c-4be7-b491-106d8fdd84f0",
+      "name": "Send Email",
+      "webhookId": "86c8c4b1-13bb-4ebe-acb9-30e1d7082d55",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IOL62vNA6YaR3jjP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $fromAI(\"ID\",\"the message ID\") }}",
+        "message": "={{ $fromAI(\"emailBody\") }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -1264,
+        528
+      ],
+      "id": "696776a9-0b58-471b-bd59-4ac64eb887c0",
+      "name": "Email Reply",
+      "webhookId": "114785e6-a859-432b-81b4-c490c1c35b1c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IOL62vNA6YaR3jjP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "FUNC: Apply a specific label to an email message.\nARGS:\n- messageID: The ID of the email message (from Search Emails).\n- labelID: The ID of the label (from Get Labels).\nIMPORTANT: Use this tool to 'tag' or 'label' emails. You MUST provide both messageID and labelID.\nCRITICAL: This is the FINAL ACTION tool. You MUST call this tool to physically APPLY the label to the email message. Requires messageID and labelID. DO NOT skip this step if the user requests labeling.",
+        "operation": "addLabels",
+        "messageId": "={{ $fromAI(\"messageID\") }}",
+        "labelIds": "={{ $fromAI(\"labelID\") }}"
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -1104,
+        560
+      ],
+      "id": "2019f7a1-3fa0-4eb0-91e4-aaeffdcaea76",
+      "name": "Label Emails",
+      "webhookId": "0e951529-2e6d-40bf-ac40-fc0947e242e2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IOL62vNA6YaR3jjP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $fromAI(\"subject\") }}",
+        "emailType": "html",
+        "message": "={{ $fromAI(\"emailBody\") }}",
+        "options": {
+          "sendTo": "={{ $fromAI(\"emailAddress\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -944,
+        576
+      ],
+      "id": "db69212a-344d-4c19-996e-d4e9a884d814",
+      "name": "Create Draft",
+      "webhookId": "17016bce-d7d7-428a-a56c-f6ea122db8be",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IOL62vNA6YaR3jjP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Retrieve emails based on sender, time range, and search query. Use the 'search' parameter to filter by subject or body content. Use 'receivedAfter' and 'receivedBefore' for time ranges.",
+        "operation": "getAll",
+        "returnAll": true,
+        "simple": false,
+        "filters": {
+          "q": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search', `The keyword or subject to search for.`, 'string') }}",
+          "receivedAfter": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Received_After', `Filter emails received after this time.`, 'string') }}",
+          "receivedBefore": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Received_Before', `Filter emails received before this time.`, 'string') }}",
+          "sender": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sender', `The email address of the sender.`, 'string') }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -784,
+        560
+      ],
+      "id": "f70b33ee-604f-4938-8b28-fb2c80e79ffc",
+      "name": "Get Emails",
+      "webhookId": "af4b3298-9037-44b0-aa12-2acbfbb5e66f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IOL62vNA6YaR3jjP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "label",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -656,
+        496
+      ],
+      "id": "c4f57c54-6b09-42cd-b0b6-69841ade1753",
+      "name": "Get Labels",
+      "webhookId": "9e08b59e-792d-4566-83f1-9263c9ad86ae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IOL62vNA6YaR3jjP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "markAsUnread",
+        "messageId": "={{ $fromAI(\"messageID\") }}"
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -512,
+        448
+      ],
+      "id": "e5bd04e7-5042-412c-9d6b-7207f7922201",
+      "name": "Mark Unread",
+      "webhookId": "a35af9d8-f67d-4ff9-803f-59ec6356e795",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IOL62vNA6YaR3jjP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7ab380a2-a8d3-421c-ab4e-748ea8fb7904",
+              "name": "response",
+              "value": "Unable to perform task. Please try again.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e89c464e-d68b-4f52-ae8f-0929b88ac44f",
+      "name": "Try Again",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -496,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "39c2f302-03be-4464-a17a-d7cc481d6d44",
+              "name": "=response",
+              "value": "={{$json.output}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d85e771a-7c35-4408-9d20-f1932a88242e",
+      "name": "Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -496,
+        16
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Agent": {
+      "main": [
+        [
+          {
+            "node": "Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Try Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Reply": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label Emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Draft": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Labels": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Unread": {
+      "ai_tool": [
+        [
+          {
+            "node": "Email Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "42d68d21-482f-451e-8062-76ab6d9890e5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6ff843798c80db12f1988f27f2f416c2fcefd1ba2d450ab9c5224e21e61ad82a"
+  },
+  "id": "eWYwSTj8JLtirvtm",
+  "tags": []
+}
